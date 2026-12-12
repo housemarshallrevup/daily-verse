@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Verse</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0f1115;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    img {
+      width: 100%;
+      max-width: 480px;
+      height: 100dvh;
+      object-fit: contain;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <img id="verse" alt="Daily Bible Verse" />
+  <script>
+    const totalVerses = 365; // Increase this number as you upload 17.jpg, 18.jpg, etc.
+    const startDate = new Date("2026-12-12T00:00:00+08:00");
+    const manilaDate = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Manila"
+    }).format(new Date());
+    const today = new Date(manilaDate + "T00:00:00+08:00");
+    const diffDays = Math.floor((today - startDate) / 86400000);
+    const verseNumber = ((diffDays % totalVerses) + totalVerses) % totalVerses + 1;
+    document.getElementById("verse").src = `${verseNumber}.jpg`;
+  </script>
+</body>
+</html>
