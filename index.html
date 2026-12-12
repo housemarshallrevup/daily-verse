@@ -25,15 +25,26 @@
 <body>
   <img id="verse" alt="Daily Bible Verse" />
   <script>
-    const totalVerses = 365; // Increase this number as you upload 17.jpg, 18.jpg, etc.
-    const startDate = new Date("2026-12-12T00:00:00+08:00");
-    const manilaDate = new Intl.DateTimeFormat("en-CA", {
-      timeZone: "Asia/Manila"
-    }).format(new Date());
-    const today = new Date(manilaDate + "T00:00:00+08:00");
-    const diffDays = Math.floor((today - startDate) / 86400000);
-    const verseNumber = ((diffDays % totalVerses) + totalVerses) % totalVerses + 1;
-    document.getElementById("verse").src = `${verseNumber}.jpg`;
+    const totalVerses = 365;
+    const startDate = new Date("2026-12-13T00:00:00+08:00");
+
+    function updateVerse() {
+      const manilaDate = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Manila"
+      }).format(new Date());
+      const today = new Date(manilaDate + "T00:00:00+08:00");
+      const diffDays = Math.floor((today - startDate) / 86400000);
+      const verseNumber = ((diffDays % totalVerses) + totalVerses) % totalVerses + 1;
+      const nextSrc = `${verseNumber}.jpg?d=${manilaDate}`;
+      const img = document.getElementById("verse");
+      if (!img.src.endsWith(nextSrc)) img.src = nextSrc;
+    }
+
+    updateVerse();
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) updateVerse();
+    });
+    setInterval(updateVerse, 60000);
   </script>
 </body>
 </html>
