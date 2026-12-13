@@ -12,21 +12,81 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
-    img {
+    .frame {
+      position: relative;
       width: 100%;
       max-width: 480px;
       height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    img {
+      width: 100%;
+      height: 100%;
       object-fit: contain;
       display: block;
+    }
+    .bottom-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 40px 20px max(24px, env(safe-area-inset-bottom));
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.55), transparent);
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .share-btn {
+      pointer-events: auto;
+      background: none;
+      border: none;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .share-btn:active { opacity: 0.7; }
+    .share-btn svg {
+      width: 24px;
+      height: 24px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
   </style>
 </head>
 <body>
-  <img id="verse" alt="Daily Bible Verse" />
+  <div class="frame">
+    <img id="verse" alt="Daily Bible Verse" />
+    <div class="bottom-bar">
+      <button class="share-btn" onclick="shareVerse()" aria-label="Share verse">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 3v12" />
+          <path d="M8 7l4-4 4 4" />
+          <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />
+        </svg>
+        <span>Share</span>
+      </button>
+    </div>
+  </div>
+
   <script>
     const totalVerses = 365;
     const startDate = new Date("2026-12-13T00:00:00+08:00");
+    let currentSrc = "";
+    let currentNumber = 1;
 
     function updateVerse() {
       const manilaDate = new Intl.DateTimeFormat("en-CA", {
@@ -34,10 +94,38 @@
       }).format(new Date());
       const today = new Date(manilaDate + "T00:00:00+08:00");
       const diffDays = Math.floor((today - startDate) / 86400000);
-      const verseNumber = ((diffDays % totalVerses) + totalVerses) % totalVerses + 1;
-      const nextSrc = `${verseNumber}.jpg?d=${manilaDate}`;
+      currentNumber = ((diffDays % totalVerses) + totalVerses) % totalVerses + 1;
+      currentSrc = `${currentNumber}.jpg?d=${manilaDate}`;
       const img = document.getElementById("verse");
-      if (!img.src.endsWith(nextSrc)) img.src = nextSrc;
+      if (!img.src.endsWith(currentSrc)) img.src = currentSrc;
+    }
+
+    async function shareVerse() {
+      try {
+        const res = await fetch(currentSrc);
+        const blob = await res.blob();
+        const file = new File([blob], `daily-verse-${currentNumber}.jpg`, {
+          type: "image/jpeg"
+        });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: "Daily Verse" });
+          return;
+        }
+      } catch (e) {
+        if (e.name === "AbortError") return;
+      }
+
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "Daily Verse", url: window.location.href });
+          return;
+        } catch (e) {
+          if (e.name === "AbortError") return;
+        }
+      }
+
+      await navigator.clipboard.writeText(window.location.href);
+      alert("Link copied!");
     }
 
     updateVerse();
