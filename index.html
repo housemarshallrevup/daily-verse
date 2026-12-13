@@ -38,13 +38,15 @@
       background: linear-gradient(to top, rgba(0, 0, 0, 0.55), transparent);
       display: flex;
       justify-content: center;
+      gap: 48px;
       pointer-events: none;
     }
-    .share-btn {
+    .action-btn {
       pointer-events: auto;
       background: none;
       border: none;
       color: #ffffff;
+      text-decoration: none;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -55,8 +57,8 @@
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
     }
-    .share-btn:active { opacity: 0.7; }
-    .share-btn svg {
+    .action-btn:active { opacity: 0.7; }
+    .action-btn svg {
       width: 24px;
       height: 24px;
       stroke: currentColor;
@@ -71,7 +73,23 @@
   <div class="frame">
     <img id="verse" alt="Daily Bible Verse" />
     <div class="bottom-bar">
-      <button class="share-btn" onclick="shareVerse()" aria-label="Share verse">
+      <a
+        class="action-btn"
+        href="https://linktr.ee/YOUR_USERNAME"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Open Linktree"
+      >
+        <svg viewBox="0 0 24 24">
+          <path d="M12 2v12" />
+          <path d="M6.5 7.5L17.5 13.5" />
+          <path d="M17.5 7.5L6.5 13.5" />
+          <path d="M12 16v6" />
+        </svg>
+        <span>Linktree</span>
+      </a>
+
+      <button class="action-btn" onclick="shareVerse()" aria-label="Share verse">
         <svg viewBox="0 0 24 24">
           <path d="M12 3v12" />
           <path d="M8 7l4-4 4 4" />
