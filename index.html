@@ -73,7 +73,7 @@
   <div class="frame">
     <img id="verse" alt="Daily Bible Verse" />
     <div class="bottom-bar">
-            <a
+      <a
         class="action-btn"
         href="https://linktr.ee/housemarshallrevup"
         target="_blank"
@@ -118,12 +118,39 @@
     }
 
     async function shareVerse() {
+      const creditText = "housemarshallrevup.github.io/daily-verse";
       try {
         const res = await fetch(currentSrc);
-        const blob = await res.blob();
-        const file = new File([blob], `daily-verse-${currentNumber}.jpg`, {
+        const rawBlob = await res.blob();
+        const bitmap = await createImageBitmap(rawBlob);
+
+        const canvas = document.createElement("canvas");
+        canvas.width = bitmap.width;
+        canvas.height = bitmap.height;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(bitmap, 0, 0);
+
+        const barHeight = canvas.height * 0.08;
+        const grad = ctx.createLinearGradient(0, canvas.height - barHeight, 0, canvas.height);
+        grad.addColorStop(0, "rgba(0, 0, 0, 0)");
+        grad.addColorStop(1, "rgba(0, 0, 0, 0.45)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, canvas.height - barHeight, canvas.width, barHeight);
+
+        const fontSize = Math.round(canvas.width * 0.028);
+        ctx.font = `500 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+        ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        ctx.fillText(creditText, canvas.width / 2, canvas.height - Math.round(canvas.height * 0.022));
+
+        const stampedBlob = await new Promise((resolve) =>
+          canvas.toBlob(resolve, "image/jpeg", 0.92)
+        );
+        const file = new File([stampedBlob], `daily-verse-${currentNumber}.jpg`, {
           type: "image/jpeg"
         });
+
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({ files: [file], title: "Daily Verse" });
           return;
