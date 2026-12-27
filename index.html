@@ -100,7 +100,7 @@
   </div>
 
   <script>
-    const totalVerses = 365;
+    const totalVerses = 335; // 365 days minus 30 special-day overrides in 2027
     const startDate = new Date("2027-01-01T00:00:00+08:00");
 
     // Special-day overrides: exact "YYYY-MM-DD" for movable dates, "MM-DD" for fixed annual dates
@@ -143,11 +143,15 @@
     let currentSrc = "";
     let currentName = "daily-verse-1";
 
-    function updateVerse() {
-      const manilaDate = new Intl.DateTimeFormat("en-CA", {
+    function toManilaKey(dateObj) {
+      return new Intl.DateTimeFormat("en-CA", {
         timeZone: "Asia/Manila"
-      }).format(new Date());
-      const monthDay = manilaDate.slice(5); // "MM-DD"
+      }).format(dateObj);
+    }
+
+    function updateVerse() {
+      const manilaDate = toManilaKey(new Date());
+      const monthDay = manilaDate.slice(5);
 
       const specialFile = specialDays[manilaDate] || specialDays[monthDay];
       if (specialFile) {
@@ -155,8 +159,18 @@
         currentSrc = `${specialFile}?d=${manilaDate}`;
       } else {
         const today = new Date(manilaDate + "T00:00:00+08:00");
-        const diffDays = Math.floor((today - startDate) / 86400000);
-        const verseNumber = ((diffDays % totalVerses) + totalVerses) % totalVerses + 1;
+        let regularCount = 0;
+
+        if (today >= startDate) {
+          for (let d = new Date(startDate); d < today; d.setTime(d.getTime() + 86400000)) {
+            const key = toManilaKey(d);
+            if (!specialDays[key] && !specialDays[key.slice(5)]) {
+              regularCount++;
+            }
+          }
+        }
+
+        const verseNumber = (regularCount % totalVerses) + 1;
         currentName = `daily-verse-${verseNumber}`;
         currentSrc = `${verseNumber}.jpg?d=${manilaDate}`;
       }
