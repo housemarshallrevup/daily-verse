@@ -101,18 +101,66 @@
 
   <script>
     const totalVerses = 365;
-    const startDate = new Date("2026-12-13T00:00:00+08:00");
+    const startDate = new Date("2027-01-01T00:00:00+08:00");
+
+    // Special-day overrides: exact "YYYY-MM-DD" for movable dates, "MM-DD" for fixed annual dates
+    const specialDays = {
+      // Movable 2027 dates
+      "2027-02-10": "ash-wednesday.jpg",
+      "2027-02-12": "lenten-friday.jpg",
+      "2027-02-19": "lenten-friday.jpg",
+      "2027-02-26": "lenten-friday.jpg",
+      "2027-03-05": "lenten-friday.jpg",
+      "2027-03-12": "lenten-friday.jpg",
+      "2027-03-26": "good-friday.jpg",
+      "2027-03-28": "easter-sunday.jpg",
+      "2027-04-04": "divine-mercy.jpg",
+      "2027-04-05": "annunciation.jpg",
+      "2027-05-16": "pentecost.jpg",
+      "2027-05-30": "corpus-christi.jpg",
+      "2027-06-04": "sacred-heart.jpg",
+      "2027-11-21": "christ-the-king.jpg",
+      "2027-11-28": "first-advent.jpg",
+
+      // Fixed annual dates
+      "03-19": "st-joseph.jpg",
+      "05-03": "sts-philip-james.jpg",
+      "05-31": "visitation.jpg",
+      "06-29": "sts-peter-paul.jpg",
+      "07-22": "st-mary-magdalene.jpg",
+      "08-06": "transfiguration.jpg",
+      "08-10": "st-lawrence.jpg",
+      "08-15": "assumption.jpg",
+      "08-24": "st-bartholomew.jpg",
+      "09-08": "nativity-bvm.jpg",
+      "09-14": "exaltation-cross.jpg",
+      "11-01": "all-saints.jpg",
+      "11-02": "all-souls.jpg",
+      "11-09": "lateran-basilica.jpg",
+      "12-25": "christmas.jpg"
+    };
+
     let currentSrc = "";
-    let currentNumber = 1;
+    let currentName = "daily-verse-1";
 
     function updateVerse() {
       const manilaDate = new Intl.DateTimeFormat("en-CA", {
         timeZone: "Asia/Manila"
       }).format(new Date());
-      const today = new Date(manilaDate + "T00:00:00+08:00");
-      const diffDays = Math.floor((today - startDate) / 86400000);
-      currentNumber = ((diffDays % totalVerses) + totalVerses) % totalVerses + 1;
-      currentSrc = `${currentNumber}.jpg?d=${manilaDate}`;
+      const monthDay = manilaDate.slice(5); // "MM-DD"
+
+      const specialFile = specialDays[manilaDate] || specialDays[monthDay];
+      if (specialFile) {
+        currentName = specialFile.replace(/\.jpg$/i, "");
+        currentSrc = `${specialFile}?d=${manilaDate}`;
+      } else {
+        const today = new Date(manilaDate + "T00:00:00+08:00");
+        const diffDays = Math.floor((today - startDate) / 86400000);
+        const verseNumber = ((diffDays % totalVerses) + totalVerses) % totalVerses + 1;
+        currentName = `daily-verse-${verseNumber}`;
+        currentSrc = `${verseNumber}.jpg?d=${manilaDate}`;
+      }
+
       const img = document.getElementById("verse");
       if (!img.src.endsWith(currentSrc)) img.src = currentSrc;
     }
@@ -147,7 +195,7 @@
         const stampedBlob = await new Promise((resolve) =>
           canvas.toBlob(resolve, "image/jpeg", 0.92)
         );
-        const file = new File([stampedBlob], `daily-verse-${currentNumber}.jpg`, {
+        const file = new File([stampedBlob], `${currentName}.jpg`, {
           type: "image/jpeg"
         });
 
